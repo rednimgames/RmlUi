@@ -69,6 +69,8 @@ public:
 
 	// Available after Parse()
 	StringList GetVariableNameList() const;
+	// The variables read, each with the array element index read where it is a constant, else -1.
+	Vector<DataViewVariable> GetVariableList() const;
 
 private:
 	String expression;

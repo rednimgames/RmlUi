@@ -46,6 +46,8 @@ public:
 
 	bool IsVariableDirty(const String& variable_name);
 	void DirtyVariable(const String& variable_name);
+	// Dirties one element of an array variable, see DataModel::DirtyVariable.
+	void DirtyVariable(const String& variable_name, int index);
 	void DirtyAllVariables();
 
 	explicit operator bool() { return model; }

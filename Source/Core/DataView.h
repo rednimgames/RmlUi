@@ -82,6 +82,10 @@ public:
 	// Returns the list of data variable name(s) which can modify this view.
 	virtual StringList GetVariableNameList() const = 0;
 
+	// Returns the variables which can modify this view, with the array element each reads where known.
+	// By default the view depends on each of its variables as a whole.
+	virtual Vector<DataViewVariable> GetVariableList() const;
+
 	// Returns the attached element if it still exists.
 	Element* GetElement() const;
 
@@ -112,7 +116,7 @@ public:
 
 	void OnElementRemove(Element* element);
 
-	bool Update(DataModel& model, const DirtyVariables& dirty_variables);
+	bool Update(DataModel& model, const DirtyVariables& dirty_variables, const DirtyVariableElements& dirty_elements);
 
 private:
 	using DataViewList = Vector<DataViewPtr>;
@@ -122,7 +126,8 @@ private:
 	DataViewList views_to_add;
 	DataViewList views_to_remove;
 
-	using NameViewMap = UnorderedMultimap<String, DataView*>;
+	// Each view by the variables it reads, with the array element index it reads or -1.
+	using NameViewMap = UnorderedMultimap<String, Pair<DataView*, int>>;
 	NameViewMap name_view_map;
 };
 

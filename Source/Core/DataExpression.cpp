@@ -1183,6 +1183,31 @@ static void CollectAddresses(StringList& list, const DataAddress& address)
 	}
 }
 
+static void CollectVariables(Vector<DataViewVariable>& list, const DataAddress& address)
+{
+	if (!address.empty())
+	{
+		// A constant index right after the name, as in 'items[3].name' or a data-for iterator, reads one element.
+		const bool element = address.size() > 1 && address[1].name.empty() && address[1].address.empty() && address[1].index >= 0;
+		list.push_back({address[0].name, element ? address[1].index : -1});
+	}
+
+	for (const DataAddressEntry& entry : address)
+	{
+		if (!entry.address.empty())
+			CollectVariables(list, entry.address);
+	}
+}
+
+Vector<DataViewVariable> DataExpression::GetVariableList() const
+{
+	Vector<DataViewVariable> list;
+	list.reserve(addresses.size());
+	for (const DataAddress& address : addresses)
+		CollectVariables(list, address);
+	return list;
+}
+
 StringList DataExpression::GetVariableNameList() const
 {
 	StringList list;

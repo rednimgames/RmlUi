@@ -42,6 +42,14 @@ Element* DataView::GetElement() const
 	return result;
 }
 
+Vector<DataViewVariable> DataView::GetVariableList() const
+{
+	Vector<DataViewVariable> result;
+	for (String& name : GetVariableNameList())
+		result.push_back({std::move(name), -1});
+	return result;
+}
+
 int DataView::GetSortOrder() const
 {
 	return sort_order;
@@ -87,7 +95,7 @@ void DataViews::OnElementRemove(Element* element)
 	}
 }
 
-bool DataViews::Update(DataModel& model, const DirtyVariables& dirty_variables)
+bool DataViews::Update(DataModel& model, const DirtyVariables& dirty_variables, const DirtyVariableElements& dirty_elements)
 {
 	bool result = false;
 	size_t num_dirty_variables_prev = 0;
@@ -95,9 +103,14 @@ bool DataViews::Update(DataModel& model, const DirtyVariables& dirty_variables)
 	// View updates may result in newly added views, or even new dirty variables. Thus, we do the
 	// update recursively but with an upper limit. Without the loop, newly added views won't be
 	// updated until the next Update() call.
-	for (int i = 0; (i == 0 || !views_to_add.empty() || num_dirty_variables_prev != dirty_variables.size()) && i < 10; i++)
+	size_t num_dirty_elements_prev = 0;
+	for (int i = 0; (i == 0 || !views_to_add.empty() || num_dirty_variables_prev != dirty_variables.size() ||
+						num_dirty_elements_prev != dirty_elements.size()) &&
+		 i < 10;
+		 i++)
 	{
 		num_dirty_variables_prev = dirty_variables.size();
+		num_dirty_elements_prev = dirty_elements.size();
 
 		Vector<DataView*> dirty_views;
 
@@ -107,8 +120,8 @@ bool DataViews::Update(DataModel& model, const DirtyVariables& dirty_variables)
 			for (auto&& view : views_to_add)
 			{
 				dirty_views.push_back(view.get());
-				for (const String& variable_name : view->GetVariableNameList())
-					name_view_map.emplace(variable_name, view.get());
+				for (DataViewVariable& variable : view->GetVariableList())
+					name_view_map.emplace(std::move(variable.name), Pair<DataView*, int>(view.get(), variable.index));
 
 				views.push_back(std::move(view));
 			}
@@ -119,7 +132,18 @@ bool DataViews::Update(DataModel& model, const DirtyVariables& dirty_variables)
 		{
 			auto pair = name_view_map.equal_range(variable_name);
 			for (auto it = pair.first; it != pair.second; ++it)
-				dirty_views.push_back(it->second);
+				dirty_views.push_back(it->second.first);
+		}
+
+		// An element dirtied on its own updates the views reading it, and those reading the whole array.
+		for (const auto& [variable_name, index] : dirty_elements)
+		{
+			if (dirty_variables.count(variable_name))
+				continue;
+			auto pair = name_view_map.equal_range(variable_name);
+			for (auto it = pair.first; it != pair.second; ++it)
+				if (it->second.second == index || it->second.second < 0)
+					dirty_views.push_back(it->second.first);
 		}
 
 		// Remove duplicate entries
@@ -149,7 +173,7 @@ bool DataViews::Update(DataModel& model, const DirtyVariables& dirty_variables)
 			{
 				for (auto it = name_view_map.begin(); it != name_view_map.end();)
 				{
-					if (it->second == view.get())
+					if (it->second.first == view.get())
 						it = name_view_map.erase(it);
 					else
 						++it;

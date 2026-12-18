@@ -67,6 +67,9 @@ public:
 	bool GetVariableInto(const DataAddress& address, Variant& out_value) const;
 
 	void DirtyVariable(const String& variable_name);
+	// Dirties one element of an array variable: only views reading that element, and views reading
+	// the array as a whole (such as its data-for), are updated.
+	void DirtyVariable(const String& variable_name, int index);
 	bool IsVariableDirty(const String& variable_name) const;
 	void DirtyAllVariables();
 
@@ -88,6 +91,7 @@ private:
 
 	UnorderedMap<String, DataVariable> variables;
 	DirtyVariables dirty_variables;
+	DirtyVariableElements dirty_elements;
 
 	UnorderedMap<String, UniquePtr<FuncDefinition>> function_variable_definitions;
 	UnorderedMap<String, DataEventFunc> event_callbacks;

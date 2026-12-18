@@ -62,6 +62,15 @@ template <typename Object, typename AssignType>
 using MemberSetterFunc = void (Object::*)(AssignType);
 
 using DirtyVariables = SmallUnorderedSet<String>;
+// Array elements dirtied on their own: the variable name and the element index.
+using DirtyVariableElements = Vector<Pair<String, int>>;
+
+// A variable a data view reads: the array element index it reads, or -1 when it reads the variable as a whole.
+struct DataViewVariable {
+	String name;
+	int index;
+};
+
 using DataAddress = Vector<struct DataAddressEntry>;
 
 struct DataAddressEntry {

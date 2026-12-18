@@ -70,6 +70,12 @@ StringList DataViewCommon::GetVariableNameList() const
 	return expression->GetVariableNameList();
 }
 
+Vector<DataViewVariable> DataViewCommon::GetVariableList() const
+{
+	RMLUI_ASSERT(expression);
+	return expression->GetVariableList();
+}
+
 const String& DataViewCommon::GetModifier() const
 {
 	return modifier;
@@ -406,6 +412,18 @@ bool DataViewText::Update(DataModel& model)
 	}
 
 	return entries_modified;
+}
+
+Vector<DataViewVariable> DataViewText::GetVariableList() const
+{
+	Vector<DataViewVariable> full_list;
+	for (const DataEntry& entry : data_entries)
+	{
+		RMLUI_ASSERT(entry.data_expression);
+		for (DataViewVariable& variable : entry.data_expression->GetVariableList())
+			full_list.push_back(std::move(variable));
+	}
+	return full_list;
 }
 
 StringList DataViewText::GetVariableNameList() const

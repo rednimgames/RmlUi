@@ -43,6 +43,11 @@ void DataModelHandle::DirtyVariable(const String& variable_name)
 	model->DirtyVariable(variable_name);
 }
 
+void DataModelHandle::DirtyVariable(const String& variable_name, int index)
+{
+	model->DirtyVariable(variable_name, index);
+}
+
 void DataModelHandle::DirtyAllVariables()
 {
 	model->DirtyAllVariables();
