@@ -499,6 +499,20 @@ bool ElementDocument::IsModal() const
 	return modal && IsVisible();
 }
 
+bool ElementDocument::IsUpdateSuspended()
+{
+	// An application keeps many hidden documents loaded, and walking every element of each, every frame, costs (more
+	// than a millisecond for ten thousand elements).
+	const ComputedValues& computed = GetComputedValues();
+	if (const Property* visibility = GetLocalProperty(PropertyId::Visibility))
+		if (visibility->Get<Style::Visibility>() == Style::Visibility::Hidden && computed.visibility() == Style::Visibility::Hidden)
+			return true;
+	if (const Property* display = GetLocalProperty(PropertyId::Display))
+		if (display->Get<Style::Display>() == Style::Display::None && computed.display() == Style::Display::None)
+			return true;
+	return false;
+}
+
 void ElementDocument::LoadInlineScript(const String& /*content*/, const String& /*source_path*/, int /*line*/) {}
 
 void ElementDocument::LoadExternalScript(const String& /*source_path*/) {}

@@ -170,9 +170,14 @@ void Element::Update(float dp_ratio, Vector2f vp_dimensions)
 
 	for (size_t i = 0; i < children.size(); i++)
 	{
+		Element* child = children[i].get();
 		// Retained children are updated by their owner, see UpdateRetained().
-		if (!children[i]->retained)
-			children[i]->Update(dp_ratio, vp_dimensions);
+		if (child->retained)
+			continue;
+		// A hidden document waits until it shows (ElementDocument::IsUpdateSuspended).
+		if (child->owner_document == child && child->owner_document->IsUpdateSuspended())
+			continue;
+		child->Update(dp_ratio, vp_dimensions);
 	}
 
 	if (!animations.empty() && IsVisible(true))

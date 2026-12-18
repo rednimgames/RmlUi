@@ -123,6 +123,11 @@ public:
 	/// @return True if the document is hogging focus.
 	bool IsModal() const;
 
+	/// Returns true if the document's own 'visibility: hidden' or 'display: none' is set and already applied. Nothing in
+	/// it is drawn, so the context's update leaves it (its styles, animations, elements' OnUpdate, layout and position)
+	/// until it shows again, which sets the property and so updates it.
+	bool IsUpdateSuspended();
+
 	/// Finds the next tabbable element in the document tree, starting at the given element, possibly wrapping around the document.
 	/// @param[in] current_element The element to start from.
 	/// @param[in] forward True to search forward, false to search backward.

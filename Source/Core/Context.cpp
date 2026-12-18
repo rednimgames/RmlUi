@@ -201,6 +201,9 @@ bool Context::Update()
 	{
 		if (auto doc = root->GetChild(i)->GetOwnerDocument())
 		{
+			// A hidden document waits until it shows, as its elements' update does (Element::Update).
+			if (doc->IsUpdateSuspended())
+				continue;
 			doc->UpdateLayout();
 			doc->UpdatePosition();
 		}
